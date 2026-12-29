@@ -19,5 +19,4 @@ Python, Flask, SQLite, HTML, CSS
     python app.py
 
 
-For local use only, open http://127.0.0.1:5000 after running the app.
 Live Demo:https://sanjanamekala.pythonanywhere.com/
