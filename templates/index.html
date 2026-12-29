@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <form method="get">
+    <input type="month" name="month" value="{{ month }}">
+    <button>Show month</button>
+  </form>
+  <a class="button light" href="{{ url_for('export') }}">⬇ Export CSV</a>
+</div>
+
+<section class="stats">
+  <div class="card stat purple"><span>Spent this month</span><strong>₹{{ "{:,.2f}".format(total) }}</strong></div>
+  <div class="card stat blue"><span>Budget</span><strong>{{ "₹{:,.0f}".format(budget) if budget else "Not set" }}</strong></div>
+  <div class="card stat {{ 'red' if budget and total > budget else 'green' }}">
+    <span>{{ 'Over budget by' if budget and total > budget else 'Remaining' }}</span>
+    <strong>{{ "₹{:,.2f}".format((budget - total)|abs) if budget else "—" }}</strong>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Monthly budget</h2>
+  {% if budget %}
+  <div class="progress"><div class="{{ 'danger' if used > 100 else 'warn' if used > 80 else '' }}" style="width: {{ [used, 100]|min }}%"></div></div>
+  <p class="muted">{{ "%.0f"|format(used) }}% used</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('set_budget') }}" class="inline">
+    <input type="hidden" name="token" value="{{ token }}">
+    <input type="number" name="budget" min="0" step="1" placeholder="Set budget (₹)" required>
+    <button>Save</button>
+  </form>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Add expense</h2>
+    <form method="post" action="{{ url_for('add') }}" class="stack">
+      {% set e = none %}{% include "fields.html" %}
+      <button>+ Add expense</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Where it went</h2>
+    {% if totals %}
+    <div class="donut" style="background: conic-gradient({{ donut }})"></div>
+    <ul class="legend">
+      {% for row in totals %}
+      <li><i style="background: {{ colors[row['category']] }}"></i>{{ row['category'] }}<b>₹{{ "{:,.2f}".format(row['total']) }}</b></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No spending in this month yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <h2>History</h2>
+    <form method="get">
+      <input type="hidden" name="month" value="{{ month }}">
+      <input type="search" name="q" value="{{ search }}" placeholder="Search note or category">
+      <button>Search</button>
+    </form>
+  </div>
+  {% if expenses %}
+  <div class="scroll">
+    <table>
+      <tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th>Actions</th></tr>
+      {% for x in expenses %}
+      <tr>
+        <td>{{ x['date'] }}</td>
+        <td><span class="tag" style="background: {{ colors[x['category']] }}">{{ x['category'] }}</span></td>
+        <td>{{ x['note'] }}</td>
+        <td><b>₹{{ "{:,.2f}".format(x['amount']) }}</b></td>
+        <td class="actions">
+          <a class="button light" href="{{ url_for('edit', expense_id=x['id']) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete', expense_id=x['id']) }}" onsubmit="return confirm('Delete this expense?')">
+            <input type="hidden" name="token" value="{{ token }}">
+            <input type="hidden" name="month" value="{{ month }}">
+            <button class="delete">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Nothing to show.</p>
+  {% endif %}
+</section>
+{% endblock %}

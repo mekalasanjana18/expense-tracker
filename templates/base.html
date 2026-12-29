@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpendWise | Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="wrap bar-top">
+      <a class="logo" href="{{ url_for('home') }}">💸 SpendWise</a>
+      {% if g.user %}
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <span>Hi, {{ 'Guest' if g.user['username'].startswith('demo-') else g.user['username'] }}</span>
+        <button class="ghost">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap">
+    {% for kind, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ kind }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
